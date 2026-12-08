@@ -1,5 +1,5 @@
 
-import React, { Suspense, lazy } from "react";
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -11,42 +11,70 @@ import { AuthProvider } from "./context/AuthContext";
 import NavBar from "./components/NavBar";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+
+
 import LoginPage from "./pages/LoginPage";
 import BookParcelPage from "./pages/BookParcelPage";
 import MyParcelsPage from "./pages/MyParcelsPage";
 
-// Lazy loading AgentPanel
+// Lazy-loaded Agent Panel
 const AgentPanel = lazy(() => import("./pages/AgentPanel"));
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
         <NavBar />
 
         <Routes>
+          {/* Public route */}
           <Route path="/" element={<LoginPage />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/book" element={<BookParcelPage />} />
-            <Route path="/my-parcels" element={<MyParcelsPage />} />
-          </Route>
+          {/* Protected customer routes */}
+          <Route
+            path="/book"
+            element={
+              <ProtectedRoute>
+                <BookParcelPage />
+              </ProtectedRoute>
+            }
+          />
 
-          <Route element={<ProtectedRoute requiredRole="agent" />}>
-            <Route
-              path="/agent"
-              element={
-                <Suspense fallback={<h2>Loading agent tools...</h2>}>
+          <Route
+            path="/my-parcels"
+            element={
+              <ProtectedRoute>
+                <MyParcelsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Agent-only lazy-loaded route */}
+          <Route
+            path="/agent"
+            element={
+              <ProtectedRoute requiredRole="agent">
+                <Suspense
+                  fallback={
+                    <div className="page-container">
+                      Loading agent tools...
+                    </div>
+                  }
+                >
                   <AgentPanel />
                 </Suspense>
-              }
-            />
-          </Route>
+              </ProtectedRoute>
+            }
+          />
 
-          <Route path="*" element={<h2>404 - Page Not Found</h2>} />
+          {/* Invalid route */}
+          <Route
+            path="*"
+            element={<LoginPage />}
+          />
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
