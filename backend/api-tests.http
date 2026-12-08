@@ -1,0 +1,14 @@
+
+### Step 1: Health API
+GET http://localhost:5000/api/v1/health
+
+### Step 2: Register Customer
+POST http://localhost:5000/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Customer",
+  "email": "testcustomer@gmail.com",
+  "password": "test123456",
+  "phone": "9876543210"
+}
